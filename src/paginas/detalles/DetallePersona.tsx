@@ -1,47 +1,37 @@
-
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import BotonEliminar from "../../components/atoms/BotonEliminar";
-import { Trabajadores } from "../Empleados";
+import { eliminarTrabajador, obtenerSesion, obtenerTrabajador, type Trabajador } from "../../services/api";
 
 function DetalleTrabajadores() {
     const { id } = useParams();
     const navigate = useNavigate();
-    const usuario = JSON.parse(localStorage.getItem("usuario") || "null");
-    const trabajador = Trabajadores.find(
-        (trabajador) => trabajador.id === Number(id)
-    );
+    const [trabajador, setTrabajador] = useState<Trabajador | null>(null);
+    const [error, setError] = useState("");
+    const [eliminando, setEliminando] = useState(false);
+    const usuario = obtenerSesion();
 
-    if (!trabajador) {
-        return <h2>Profesional no encontrado</h2>;
-    }
+    useEffect(() => {
+        if (id) obtenerTrabajador(Number(id)).then(setTrabajador).catch(() => setError("Profesional no encontrado"));
+    }, [id]);
 
-    return (
-        <div className="card">
-            <div className="card-body">
-                <img src={trabajador.imagen} alt="imagen trabajador" />
-                <h2>{trabajador.nombre}</h2>
-                <p>Especialidad: {trabajador.especialidad}</p>
-                <p>Días de atención: {trabajador.dias_horario}</p>
-                <p>Horario: {trabajador.horario}</p>
+    const eliminar = async () => {
+        if (!trabajador || !window.confirm("¿Eliminar este profesional permanentemente?")) return;
+        setEliminando(true);
+        try { await eliminarTrabajador(trabajador.id); navigate("/trabajadores"); }
+        catch (e) { setError(e instanceof Error ? e.message : "No se pudo eliminar"); }
+        finally { setEliminando(false); }
+    };
 
-                <button
-                    className="btn btn-secondary me-2"
-                    onClick={() => navigate(-1)}
-                >
-                    Volver
-                </button>
+    if (error) return <div className="alert alert-danger">{error}</div>;
+    if (!trabajador) return <p>Cargando profesional...</p>;
 
-                <button
-                    className="btn btn-primary w-100"
-                    onClick={() => navigate("/horarios")}
-                >
-                    Tomar Hora
-                </button>
-
-                {usuario?.admin === true && (<BotonEliminar items={ Trabajadores } id={trabajador.id}onEliminado={() => navigate(-1)}/>)}
-            </div>
-        </div>
-    );
+    return <div className="card"><div className="card-body">
+        {trabajador.imagen && <img src={trabajador.imagen} alt={trabajador.nombre} />}
+        <h2>{trabajador.nombre}</h2><p>Especialidad: {trabajador.especialidad}</p><p>Días de atención: {trabajador.diasHorario}</p><p>Horario: {trabajador.horario}</p>
+        <button className="btn btn-secondary me-2" onClick={() => navigate(-1)}>Volver</button>
+        <button className="btn btn-primary" onClick={() => navigate("/horarios")}>Tomar Hora</button>
+        {usuario?.admin && <button className="btn btn-danger d-block mt-3" onClick={eliminar} disabled={eliminando}>{eliminando ? "Eliminando..." : "Eliminar profesional"}</button>}
+    </div></div>;
 }
 
 export default DetalleTrabajadores;

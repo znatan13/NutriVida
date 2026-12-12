@@ -39,7 +39,7 @@ describe("Boton", () => {
         act(() => {
             root.render(
                 <BrowserRouter>
-                    <Boton id={1} onClick={mockOnClick} />
+                    <Boton id={1} />
                 </BrowserRouter>
             );
         });
