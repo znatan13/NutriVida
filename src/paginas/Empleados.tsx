@@ -16,7 +16,7 @@ function ListaTrabajadores() {
 
     return <div className="row">{trabajadores.map(trabajador => <div className="col-sm-6 mb-3" key={trabajador.id}>
         <div className="card h-100"><div className="card-body">
-            {trabajador.imagen && <img src={trabajador.imagen} alt={trabajador.nombre} />}
+            <img src={trabajador.imagen} alt={trabajador.nombre} className="img-fluid rounded mb-3" style={{ width: "100%", height: 220, objectFit: "cover" }} />
             <h5 className="card-title">{trabajador.nombre}</h5>
             <p className="card-text">Especialidad: {trabajador.especialidad}<br />Días: {trabajador.diasHorario}<br />Horario: {trabajador.horario}</p>
             <button className="btn btn-primary" onClick={() => navigate(`/trabajador/${trabajador.id}`)}>Ver detalle</button>

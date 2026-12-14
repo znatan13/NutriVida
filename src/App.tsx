@@ -5,6 +5,8 @@ import Navbar from './components/organismos/NavBar';
 import Login from './paginas/login';
 import Registro from './paginas/registrarse';
 import QuienSomos from './paginas/QuienSomos';
+import Mensaje from './paginas/Mensaje';
+import MisHoras from './paginas/MisHoras';
 import Principal from './paginas/Principal';
 import DetalleHorarios from './paginas/detalles/DetalleHora';
 import HorariosGenerales from './paginas/HorariosGenerales';
@@ -22,7 +24,7 @@ function App() {
   if (!sesionLista) return <div className="container text-center mt-5">Cargando NutriVida...</div>;
 
   return (
-    <div className='container text-center mt-5'>
+    <div className='container-fluid text-center mt-5 px-3'>
       <Navbar />
       <Routes>
         <Route path='/' element={<Principal />} />
@@ -33,6 +35,8 @@ function App() {
         <Route path='/trabajadores' element={<ListaTrabajadores />} />
         <Route path='/trabajador/:id' element={<DetalleTrabajadores />} />
         <Route path='/quienessomos' element={<QuienSomos />} />
+        <Route path='/mensaje' element={<Mensaje />} />
+        <Route path='/mis-horas' element={<MisHoras />} />
       </Routes>
     </div>
   );
